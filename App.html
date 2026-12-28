@@ -104,7 +104,7 @@ function applyData(d){appData=d;spreadsheetUrl=d.spreadsheetUrl||spreadsheetUrl;
 function openSpreadsheet(){if(spreadsheetUrl)window.open(spreadsheetUrl,'_blank');else showToast('Spreadsheet link is not available yet.')}
 function renderDashboard(){const s=appData.stats||{};document.getElementById('stat-total').textContent=s.total??0;document.getElementById('stat-incoming').textContent=s.incomingToday??0;document.getElementById('stat-outgoing').textContent=s.outgoingToday??0;document.getElementById('stat-deficiency').textContent=s.deficiency??0;const lines=s.lines||{};const max=Math.max(1,...Object.values(lines));document.getElementById('line-breakdown').innerHTML=['CTC Line','NWL Line','MDN Line','DLS'].map(l=>`<div class="line-row"><strong>${esc(l)}</strong><div class="bar"><span style="width:${(lines[l]||0)/max*100}%"></span></div><div class="line-count">${lines[l]||0}</div></div>`).join('');document.getElementById('current-count-label').textContent=(appData.current||[]).length+' coaches';renderCurrentTable()}
 function statusBadge(c){const missing=CHECKS.filter(x=>!(c.checks||[]).includes(x));return missing.length?`<span class="badge warn">${missing.length} deficiency</span>`:'<span class="badge ok">All 4 OK</span>'}
-function renderCurrentTable(){const q=(document.getElementById('coach-search')?.value||'').toLowerCase();const line=document.getElementById('line-filter')?.value||'ALL';const def=document.getElementById('deficiency-filter')?.value||'ALL';const rows=(appData.current||[]).filter(c=>{const missing=CHECKS.some(x=>!(c.checks||[]).includes(x));const text=[c.coachNo,c.line,c.category,c.subCategory,c.fromStation,c.trainLocoNo,c.staff,c.remarks].join(' ').toLowerCase();return(line==='ALL'||c.line===line)&&(!q||text.includes(q))&&(def==='ALL'||(def==='DEFICIENCY'?missing:!missing))});document.getElementById('current-table').innerHTML=rows.length?rows.map(c=>`<tr><td>${esc(c.line)}</td><td><button class="coach-link" onclick="openCoach('${esc(c.coachNo).replace(/'/g,"\\'")}')">${esc(c.coachNo)}</button></td><td>${esc(c.category)}-${esc(c.subCategory)}</td><td>${esc(c.fromStation)} / ${esc(c.trainLocoNo)}</td><td>${statusBadge(c)}</td><td>${esc(c.remarks||'—')}</td><td>${esc(c.staff)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">No coaches match the selected filters.</td></tr>'}
+function renderCurrentTable(){const q=(document.getElementById('coach-search')?.value||'').toLowerCase();const line=document.getElementById('line-filter')?.value||'ALL';const def=document.getElementById('deficiency-filter')?.value||'ALL';const rows=(appData.current||[]).filter(c=>{const missing=CHECKS.some(x=>!(c.checks||[]).includes(x));const text=[c.coachNo,c.line,c.category,c.subCategory,c.fromStation,c.trainLocoNo,c.staff,c.remarks].join(' ').toLowerCase();return(line==='ALL'||c.line===line)&&(!q||text.includes(q))&&(def==='ALL'||(def==='DEFICIENCY'?missing:!missing))});document.getElementById('current-table').innerHTML=rows.length?rows.map(c=>`<tr><td>${esc(c.line)}</td><td><button class="coach-link" onclick="openCoach('${esc(c.coachNo).replace(/'/g,"\\'")}')">${esc(c.coachNo)}</button> <button class="btn-small" style="margin-left:6px;padding:2px 8px;font-size:12px" onclick="openEdit('${esc(c.coachNo).replace(/'/g,"\\'")}')">Edit</button></td><td>${esc(c.category)}-${esc(c.subCategory)}</td><td>${esc(c.fromStation)} / ${esc(c.trainLocoNo)}</td><td>${statusBadge(c)}</td><td>${esc(c.remarks||'—')}</td><td>${esc(c.staff)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">No coaches match the selected filters.</td></tr>'}
 function populateCoachSelectors(){const options=(appData.current||[]).map(c=>`<option value="${esc(c.coachNo)}">${esc(c.coachNo)} — ${esc(c.line)} (${esc(c.category)}-${esc(c.subCategory)})</option>`).join('');const rs=document.getElementById('rs-coach'),out=document.getElementById('out-coach-select');if(rs){const prev=rs.value;rs.innerHTML='<option value="">Select coach number…</option>'+options;if((appData.current||[]).some(c=>c.coachNo===prev))rs.value=prev;onRestablingCoachChange()}if(out){const prev=out.value;out.innerHTML='<option value="">Select coach number…</option>'+options;if((appData.current||[]).some(c=>c.coachNo===prev))out.value=prev;onOutgoingCoachChange()}}
 function onRestablingCoachChange(){const c=appData.current.find(x=>x.coachNo===document.getElementById('rs-coach').value);document.getElementById('rs-from').value=c?c.line:'';document.getElementById('rs-current-hint').textContent=c?'Current position: '+c.line+' · '+c.coachNo:'Choose a coach to see its current line.';if(c){const dest=document.getElementById('rs-to');Array.from(dest.options).forEach(o=>o.disabled=o.value===c.line);if(dest.value===c.line)dest.value=Array.from(dest.options).find(o=>!o.disabled)?.value||''}else Array.from(document.getElementById('rs-to').options).forEach(o=>o.disabled=false)}
 function onOutgoingCoachChange(){const c=appData.current.find(x=>x.coachNo===document.getElementById('out-coach-select').value);document.getElementById('out-line').value=c?c.line:''}
@@ -122,5 +122,28 @@ function parseJsonChecks(s){try{return JSON.parse(s||'[]').filter(x=>x.ok).map(x
 function downloadCSV(name,headers,rows){const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 function exportCurrentRegister(){downloadCSV('KGP_Current_Stabled.csv',['Coach','Category','Subcategory','Current line','Current since','From','Train/Loco','Staff','Checks OK','Remarks'],appData.current.map(c=>[c.coachNo,c.category,c.subCategory,c.line,c.currentSince,c.fromStation,c.trainLocoNo,c.staff,(c.checks||[]).join('; '),c.remarks]))}
 function exportHistoryCSV(){const rows=appData[activeHistory]||[];downloadCSV('KGP_'+activeHistory+'.csv',rows.length?Object.keys(rows[0]):['No records'],rows.map(r=>Object.values(r)))}
+
+function openEdit(coachNo){
+  const c=(appData.current||[]).find(x=>x.coachNo===coachNo);
+  if(!c){showToast("Coach not found");return;}
+  const password=prompt("Enter Edit password to correct this coach:");
+  if(password===null)return;
+  const category=prompt("Category (e.g. GS / Sleeper / AC):",c.category)||c.category;
+  const subCategory=prompt("Sub-category:",c.subCategory)||c.subCategory;
+  const line=prompt("Current Line (CTC Line / NWL Line / MDN Line / DLS):",c.line)||c.line;
+  const fromStation=prompt("From Station:",c.fromStation||"")||c.fromStation;
+  const trainLocoNo=prompt("Train / Loco No:",c.trainLocoNo||"")||c.trainLocoNo;
+  const staff=prompt("Staff name:",c.staff||"")||c.staff;
+  const remarks=prompt("Remarks:",c.remarks||"")||c.remarks;
+  const checks=[];
+  if(confirm("Battery Box Closed – OK?"))checks.push("Battery Box Closed");
+  if(confirm("ABC OK?"))checks.push("ABC OK");
+  if(confirm("DV OK?"))checks.push("DV OK");
+  if(confirm("Visible OK?"))checks.push("Visible OK");
+  gas("edit",{password,coachNo,category,subCategory,line,fromStation,trainLocoNo,staff,remarks,checks,dateTime:c.dateTime||c.currentSince})
+    .then(res=>{showToast(res.message);applyData(res.data);})
+    .catch(e=>showToast(e.message));
+}
+
 document.addEventListener('DOMContentLoaded',()=>{setDefaultDates();refreshData()});
 </script>

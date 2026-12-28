@@ -1,91 +1,31 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RPF Kharagpur – Coach Monitoring</title><link rel="stylesheet" href="styles.css"></head><body><div class="app">
-  <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">RPF</div><div><h1>RPF Kharagpur</h1><p>Coach Monitoring & Inspection</p></div></div>
-    <div class="nav-label">Yard operations</div>
-    <nav class="sidebar-nav">
-      <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')"><span class="nav-icon">▦</span>Dashboard</button>
-      <button class="nav-btn" data-page="incoming" onclick="showPage('incoming')"><span class="nav-icon">↓</span>Incoming</button>
-      <button class="nav-btn" data-page="restabling" onclick="showPage('restabling')"><span class="nav-icon">⇄</span>Restabling</button>
-      <button class="nav-btn" data-page="outgoing" onclick="showPage('outgoing')"><span class="nav-icon">↑</span>Outgoing</button>
-      <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">◷</span>Registers & History</button>
-    </nav>
-    <div class="side-foot">SOUTH EASTERN RAILWAY<br>RPF Post / Kharagpur</div>
-  </aside>
-  <main class="main">
-    <header class="topbar"><div><h2 id="top-title">Yard Dashboard</h2><p id="top-subtitle">Live coach position across all four lines</p></div><div class="top-actions"><span class="connection" id="connection-status">● Connecting to Sheets</span><button class="btn light" onclick="refreshData()">↻ Refresh</button></div></header>
-    <div class="content">
-      <section class="page active" id="page-dashboard">
-        <div class="page-head"><div><h3>Kharagpur Yard Overview</h3><p>Current stabled position and daily coach movements.</p></div><button class="btn light" onclick="openSpreadsheet()">▤ Open Spreadsheet</button></div>
-        <div class="welcome-guide"><strong>Welcome. What do you want to do?</strong><span>Choose one large button below. Enter the coach details and save.</span></div>
-        <div class="stats">
-          <div class="stat"><div class="stat-top"><span>Total stabled coaches</span><span class="stat-icon">🚆</span></div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">Across CTC, NWL, MDN & DLS</div></div>
-          <div class="stat"><div class="stat-top"><span>Incoming today</span><span class="stat-icon">↘</span></div><div class="stat-value" id="stat-incoming">—</div><div class="stat-sub">Arrived from outside Kharagpur</div></div>
-          <div class="stat"><div class="stat-top"><span>Outgoing today</span><span class="stat-icon">↗</span></div><div class="stat-value" id="stat-outgoing">—</div><div class="stat-sub">Departed from Kharagpur Yard</div></div>
-          <div class="stat"><div class="stat-top"><span>Deficiency coaches</span><span class="stat-icon">⚠</span></div><div class="stat-value" id="stat-deficiency">—</div><div class="stat-sub">Currently stabled; one or more checks not OK</div></div>
-        </div>
-        <div class="dashboard-grid">
-          <div class="panel"><div class="panel-head"><h4>Line-wise coach position</h4><small>Current count</small></div><div id="line-breakdown"></div></div>
-          <div class="panel"><div class="panel-head"><h4>Quick actions</h4><small>Yard entry</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn blue" onclick="showPage('incoming')">＋ Incoming coach</button><button class="btn" onclick="showPage('restabling')">⇄ Restabling</button><button class="btn red" onclick="showPage('outgoing')">↑ Outgoing coach</button><button class="btn light" onclick="showPage('history')">◷ View registers</button></div><p class="hint" style="margin-top:14px">Internal restabling does not change the total Kharagpur Yard count.</p></div>
-        </div>
-        <div class="panel"><div class="panel-head"><h4>Currently stabled coaches</h4><small id="current-count-label">0 coaches</small></div><div class="toolbar"><input class="field" id="coach-search" placeholder="Search coach, staff, remarks..." oninput="renderCurrentTable()"><select id="line-filter" onchange="renderCurrentTable()"><option value="ALL">All four lines</option><option>CTC Line</option><option>NWL Line</option><option>MDN Line</option><option>DLS</option></select><select id="deficiency-filter" onchange="renderCurrentTable()"><option value="ALL">All inspection results</option><option value="DEFICIENCY">Deficiency only</option><option value="OK">All four checks OK</option></select></div><div class="table-wrap"><table><thead><tr><th>Current line</th><th>Coach number</th><th>Category</th><th>Arrival / Train</th><th>Latest checks</th><th>Remarks</th><th>Last checked by</th></tr></thead><tbody id="current-table"></tbody></table></div></div>
-      </section>
-      <section class="page" id="page-incoming">
-        <div class="page-head"><div><h3>Register Incoming Coach</h3><p>Record a coach arriving at Kharagpur Yard from another station or yard.</p></div><span class="badge ok">Increases stabled count</span></div>
-        <form class="form-card" id="incoming-form" onsubmit="submitIncoming(event)">
-          <div class="form-help"><strong>Use this form when a coach arrives at Kharagpur from another station.</strong><span>Fill in Step 1, check each safety item in Step 2, then enter your name and press the blue Save button.</span></div>
-          <div class="form-grid"><div class="step-heading"><span>1</span><div><strong>Coach and arrival details</strong><small>Tell us which coach arrived and where it came from.</small></div></div>
-          <div class="form-field"><label>Date and time coach arrived *</label><input class="field" id="in-datetime" type="datetime-local" required></div>
-          <div class="form-field"><label>Which line is the coach on? *</label><select id="in-line" required><option>CTC Line</option><option>NWL Line</option><option>MDN Line</option><option>DLS</option></select></div>
-          <div class="form-field"><label>Where did the coach come from? *</label><input class="field" id="in-from" required placeholder="Type station, e.g. SRC or SHM"></div>
-          <div class="form-field"><label>Train number or engine number *</label><input class="field" id="in-train" required placeholder="Type train or engine number"></div>
-          <div class="form-field"><label>Coach type *</label><select id="in-category"><option>LHB</option><option>ICF</option><option>LVPH</option><option>Other</option></select></div>
-          <div class="form-field"><label>Coach class / sub-type *</label><select id="in-subcategory"><option>S</option><option>SL</option><option>3A</option><option>2A</option><option>1A</option><option>SLR</option><option>EOG</option><option>VP</option><option>LWSCN</option><option>Other</option></select></div>
-          <div class="form-field full"><label>Coach number (write exactly as shown on coach) *</label><input class="field" id="in-coach" required placeholder="Example: SER 214512" style="text-transform:uppercase"></div>
-          <div class="form-field full"><div class="step-heading"><span>2</span><div><strong>Safety check</strong><small>Tap an item only when it is OK. Leave it unticked if it is NOT OK.</small></div></div><label>Which items are OK?</label><div class="checks" id="in-checks"><label class="check"><input type="checkbox" value="Battery Box Closed">Battery Box Closed</label><label class="check"><input type="checkbox" value="ABC OK">ABC OK</label><label class="check"><input type="checkbox" value="DV OK">DV OK</label><label class="check"><input type="checkbox" value="Visible OK">Visible OK</label></div><p class="hint important-hint">Important: Unticked means NOT OK. Write the problem in the remarks box below.</p></div>
-          <div class="form-field full"><div class="step-heading"><span>3</span><div><strong>Remarks and staff name</strong><small>Describe any problem. Then enter the name of the person who checked the coach.</small></div></div><label>Problem or other remarks (if any)</label><textarea id="in-remarks" rows="3" placeholder="Enter observations, defects or other remarks..."></textarea></div>
-          <div class="form-field full"><label>Your name *</label><input class="field" id="in-staff" required placeholder="Type your name, e.g. HC R. Kumar"></div>
-          <div class="form-field full form-actions"><button class="btn light" type="reset">Clear form</button><button class="btn blue primary-save" type="submit" id="in-submit">✓ SAVE INCOMING COACH</button></div>
-        </div></form>
-      </section>
-      <section class="page" id="page-restabling">
-        <div class="page-head"><div><h3>Restable Coach</h3><p>Record an already-stabled coach pulled by an engine and placed at another Kharagpur line.</p></div><span class="badge neutral">Internal movement</span></div>
-        <form class="form-card" id="restabling-form" onsubmit="submitRestabling(event)">
-          <div class="form-help"><strong>Use this form when a coach is moved from one Kharagpur line to another.</strong><span>This is an internal move. It does not increase or decrease the total number of coaches in the yard.</span></div>
-          <div class="form-grid"><div class="step-heading"><span>1</span><div><strong>Select the coach and new line</strong><small>Choose a coach that is already shown as stabled in the yard.</small></div></div>
-          <div class="form-field full"><label>Select coach currently stabled at Kharagpur *</label><select id="rs-coach" required onchange="onRestablingCoachChange()"><option value="">Loading current coaches…</option></select><p class="hint" id="rs-current-hint">Choose a coach to see its current line.</p></div>
-          <div class="form-field"><label>Current line *</label><input class="field" id="rs-from" readonly></div>
-          <div class="form-field"><label>Which line is the coach on now? *</label><select id="rs-to" required><option>CTC Line</option><option>NWL Line</option><option>MDN Line</option><option>DLS</option></select></div>
-          <div class="form-field"><label>Date and time coach was placed on new line *</label><input class="field" id="rs-datetime" type="datetime-local" required></div>
-          
-          <div class="form-field full"><div class="step-heading"><span>2</span><div><strong>Check the coach again</strong><small>Tap an item only when it is OK. Leave it unticked if it is NOT OK.</small></div></div><label>Which items are OK? *</label><div class="checks" id="rs-checks"><label class="check"><input type="checkbox" value="Battery Box Closed">Battery Box Closed</label><label class="check"><input type="checkbox" value="ABC OK">ABC OK</label><label class="check"><input type="checkbox" value="DV OK">DV OK</label><label class="check"><input type="checkbox" value="Visible OK">Visible OK</label></div><p class="hint important-hint">Important: Unticked means NOT OK. Enter the problem in the remarks box. Earlier checks will remain saved.</p></div>
-          <div class="form-field full"><div class="step-heading"><span>3</span><div><strong>Remarks and staff name</strong><small>Enter any problem and your name.</small></div></div><label>Problem or other remarks (if any)</label><textarea id="rs-remarks" rows="3" placeholder="Enter fresh inspection observations..."></textarea></div>
-          <div class="form-field full form-actions"><button class="btn light" type="reset">Clear form</button><button class="btn blue primary-save" type="submit" id="rs-submit">✓ SAVE NEW LINE & CHECK</button></div>
-        </div></form>
-      </section>
-      <section class="page" id="page-outgoing">
-        <div class="page-head"><div><h3>Register Outgoing Coach</h3><p>Record a coach leaving Kharagpur Yard for another station or yard.</p></div><span class="badge red">Decreases stabled count</span></div>
-        <form class="form-card" id="outgoing-form" onsubmit="submitOutgoing(event)">
-          <div class="form-help"><strong>Use this form only when a coach leaves Kharagpur Yard.</strong><span>Do not use this form when a coach is only moving from one Kharagpur line to another.</span></div>
-          <div class="form-grid"><div class="step-heading"><span>1</span><div><strong>Choose the coach and departure details</strong><small>Select the coach from the current stabled list.</small></div></div>
-          <div class="form-field full"><label>Select coach from currently stabled coaches *</label><select id="out-coach-select" required onchange="onOutgoingCoachChange()"><option value="">Select coach number…</option></select></div>
-          <div class="form-field"><label>Current line</label><input class="field" id="out-line" readonly></div>
-          <div class="form-field"><label>Date and time coach left Kharagpur *</label><input class="field" id="out-datetime" type="datetime-local" required></div>
-          <div class="form-field"><label>Where is the coach going? *</label><input class="field" id="out-to" required placeholder="Type station, e.g. HWH"></div>
-          <div class="form-field"><label>Train number or engine number *</label><input class="field" id="out-train" required placeholder="e.g. 12809"></div>
-          
-          <div class="form-field full"><div class="step-heading"><span>2</span><div><strong>Staff name and remarks</strong><small>Enter your name and any useful information.</small></div></div><label>Remarks (optional)</label><textarea id="out-remarks" rows="3" placeholder="Optional departure remarks..."></textarea></div>
-          <div class="form-field full"><label>Your name *</label><input class="field" id="out-staff" required placeholder="Type your name, e.g. HC R. Kumar"></div>
-          <div class="form-field full form-actions"><button class="btn light" type="reset">Clear form</button><button class="btn red primary-save" type="submit" id="out-submit">✓ CONFIRM COACH LEFT KGP</button></div>
-        </div></form>
-      </section>
-      <section class="page" id="page-history">
-        <div class="page-head"><div><h3>Registers & Inspection History</h3><p>Permanent records of all incoming, outgoing, restabling and inspections.</p></div><button class="btn light" onclick="exportCurrentRegister()">↓ Export current coaches CSV</button></div>
-        <div class="subnav"><button class="active" data-history="incoming" onclick="showHistoryTab('incoming')">Incoming register</button><button data-history="outgoing" onclick="showHistoryTab('outgoing')">Outgoing register</button><button data-history="restabling" onclick="showHistoryTab('restabling')">Restabling register</button><button data-history="inspections" onclick="showHistoryTab('inspections')">Inspection log</button></div>
-        <div class="panel"><div class="toolbar"><input class="field" id="history-search" placeholder="Search coach number or staff..." oninput="renderHistory()"><button class="btn light" onclick="exportHistoryCSV()">↓ Export this register</button></div><div class="table-wrap"><table><thead id="history-head"></thead><tbody id="history-body"></tbody></table></div></div>
-      </section>
-    </div>
-  </main>
-</div>
-<div class="modal-backdrop" id="coach-modal" onclick="if(event.target===this)closeCoachModal()"><div class="modal"><div id="coach-modal-content"></div></div></div>
-<div class="toast" id="toast"></div>
-<script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RPF Kharagpur – Coach Monitoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Replace the URL below with your real Apps Script Web App URL after deployment -->
+  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec">
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; text-align: center;
+    }
+    .box { max-width: 480px; padding: 40px 24px; }
+    h1 { font-size: 1.6rem; margin-bottom: 12px; }
+    p { color: #94a3b8; line-height: 1.5; }
+    a { color: #38bdf8; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>RPF Kharagpur – Coach Monitoring</h1>
+    <p>Redirecting to the live dashboard…</p>
+    <p style="margin-top:24px">
+      <a href="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec">
+        Click here if you are not redirected automatically
+      </a>
+    </p>
+  </div>
+</body>
+</html>
