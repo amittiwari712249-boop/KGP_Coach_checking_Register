@@ -40,4 +40,32 @@ th{font-size:12px}td{font-size:14px}
 .connection{font-size:13px}
 @media(max-width:1000px){.sidebar{width:235px}.main{margin-left:235px}}
 @media(max-width:720px){body{font-size:16px}.sidebar{width:100%;padding:10px 12px}.brand h1{font-size:15px}.sidebar-nav{gap:5px}.nav-btn{font-size:14px;min-height:44px;padding:9px 11px}.main{margin-left:0}.topbar{padding:0 14px}.content{padding:18px 12px}.page-head h3{font-size:22px}.stat{padding:14px}.stat-top{font-size:12px}.stat-value{font-size:29px}.stat-sub{font-size:11px}.form-card{padding:16px}.form-grid{grid-template-columns:1fr;gap:17px}.form-field.full{grid-column:auto}.step-heading{grid-column:auto}.checks{grid-template-columns:1fr}.check{min-height:58px}.form-actions{flex-direction:column-reverse}.form-actions .btn{width:100%;flex:auto}.primary-save{font-size:15px}.welcome-guide strong,.form-help strong{font-size:16px}}
+/* RPF Logo in sidebar */
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+
+/* Make brand area nicer */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Optional: subtle background watermark of the logo */
+.app {
+  background-image: 
+    linear-gradient(rgba(243, 246, 250, 0.93), rgba(243, 246, 250, 0.93)),
+    url("https://drive.google.com/file/d/1tO-KSQLVu4TugtfFwoDypZcyb30sSlGz/view?usp=drive_link");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
 </style>
+
