@@ -1,7 +1,13 @@
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark"><img src="rpf-logo.jpeg" alt="RPF Post Kharagpur"></div><div><h1>RPF Kharagpur</h1><p>Coach Monitoring & Inspection</p></div></div>
-    <div class="nav-label">Kharagpur Yard </div>
+    <div class="brand">
+  <img class="brand-logo" src="https://drive.google.com/file/d/1tO-KSQLVu4TugtfFwoDypZcyb30sSlGz/view?usp=drive_link" alt="RPF">
+  <div>
+    <h1>RPF Kharagpur</h1>
+    <p>Coach Monitoring & Inspection</p>
+  </div>
+</div>
+    <div class="nav-label">Yard operations</div>
     <nav class="sidebar-nav">
       <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')"><span class="nav-icon">▦</span>Dashboard</button>
       <button class="nav-btn" data-page="incoming" onclick="showPage('incoming')"><span class="nav-icon">↓</span>Incoming</button>
@@ -78,7 +84,107 @@
           <div class="form-field full form-actions"><button class="btn light" type="reset">Clear form</button><button class="btn red primary-save" type="submit" id="out-submit">✓ CONFIRM COACH LEFT KGP</button></div>
         </div></form>
       </section>
-      <section class="page" id="page-history">
+      
+      <section class="page" id="page-edit">
+        <div class="page-head">
+          <div>
+            <h3>Edit Coach Details</h3>
+            <p>Correct any wrong information of a currently stabled coach. Password required.</p>
+          </div>
+          <span class="badge warn">Password protected</span>
+        </div>
+        <form class="form-card" id="edit-form" onsubmit="submitEdit(event)">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <label>Password <span class="req">*</span></label>
+              <input class="field" type="password" id="ed-password" placeholder="Enter edit password" required autocomplete="off">
+              <p class="hint">Only authorised staff should know this password.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <label>Coach number</label>
+              <input class="field" id="ed-coach" readonly style="background:#f1f5f9;font-weight:600">
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="row2">
+                <div>
+                  <label>Category <span class="req">*</span></label>
+                  <input class="field" id="ed-category" required placeholder="e.g. GS, Sleeper, AC">
+                </div>
+                <div>
+                  <label>Sub-category <span class="req">*</span></label>
+                  <input class="field" id="ed-sub" required placeholder="e.g. GS, SL, 3A">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <label>Current Line <span class="req">*</span></label>
+              <select class="field" id="ed-line" required>
+                <option value="">Select line…</option>
+                <option>CTC Line</option>
+                <option>NWL Line</option>
+                <option>MDN Line</option>
+                <option>DLS</option>
+              </select>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <div class="row2">
+                <div>
+                  <label>From Station</label>
+                  <input class="field" id="ed-from" placeholder="Station / Yard">
+                </div>
+                <div>
+                  <label>Train / Loco No</label>
+                  <input class="field" id="ed-train" placeholder="Train or Loco number">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <label>Inspection checks (tick = OK)</label>
+              <div class="checks">
+                <label class="check"><input type="checkbox" id="ed-bb"> Battery Box Closed</label>
+                <label class="check"><input type="checkbox" id="ed-abc"> ABC OK</label>
+                <label class="check"><input type="checkbox" id="ed-dv"> DV OK</label>
+                <label class="check"><input type="checkbox" id="ed-vis"> Visible OK</label>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">7</div>
+            <div class="step-body">
+              <label>Remarks</label>
+              <textarea class="field" id="ed-remarks" rows="2" placeholder="Any remarks / deficiencies"></textarea>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">8</div>
+            <div class="step-body">
+              <label>Staff name <span class="req">*</span></label>
+              <input class="field" id="ed-staff" required placeholder="Your name">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn light" onclick="showPage('dashboard')">Cancel</button>
+            <button type="submit" class="btn blue" id="ed-save">Save Corrections</button>
+          </div>
+        </form>
+      </section>
+<section class="page" id="page-history">
         <div class="page-head"><div><h3>Registers & Inspection History</h3><p>Permanent records of all incoming, outgoing, restabling and inspections.</p></div><button class="btn light" onclick="exportCurrentRegister()">↓ Export current coaches CSV</button></div>
         <div class="subnav"><button class="active" data-history="incoming" onclick="showHistoryTab('incoming')">Incoming register</button><button data-history="outgoing" onclick="showHistoryTab('outgoing')">Outgoing register</button><button data-history="restabling" onclick="showHistoryTab('restabling')">Restabling register</button><button data-history="inspections" onclick="showHistoryTab('inspections')">Inspection log</button></div>
         <div class="panel"><div class="toolbar"><input class="field" id="history-search" placeholder="Search coach number or staff..." oninput="renderHistory()"><button class="btn light" onclick="exportHistoryCSV()">↓ Export this register</button></div><div class="table-wrap"><table><thead id="history-head"></thead><tbody id="history-body"></tbody></table></div></div>
@@ -90,7 +196,7 @@
 <div class="toast" id="toast"></div>
 <script>
 const CHECKS=['Battery Box Closed','ABC OK','DV OK','Visible OK'];
-const TITLES={dashboard:['Yard Dashboard','Live coach position across all four lines'],incoming:['Incoming Coach','Register a coach arriving from outside Kharagpur'],restabling:['Restabling','Record an internal line-to-line movement'],outgoing:['Outgoing Coach','Register a coach leaving Kharagpur Yard'],history:['Registers & History','Permanent movement and inspection records']};
+const TITLES={edit:['Edit Coach','Correct details of a currently stabled coach (password required)'],dashboard:['Yard Dashboard','Live coach position across all four lines'],incoming:['Incoming Coach','Register a coach arriving from outside Kharagpur'],restabling:['Restabling','Record an internal line-to-line movement'],outgoing:['Outgoing Coach','Register a coach leaving Kharagpur Yard'],history:['Registers & History','Permanent movement and inspection records']};
 let appData={current:[],incoming:[],outgoing:[],restabling:[],inspections:[],stats:{}};let activeHistory='incoming';let spreadsheetUrl='';
 function gas(action,payload={}){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e&&e.message?e.message:String(e)))) .apiRequest(action,payload));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -123,27 +229,59 @@ function downloadCSV(name,headers,rows){const csv=[headers,...rows].map(row=>row
 function exportCurrentRegister(){downloadCSV('KGP_Current_Stabled.csv',['Coach','Category','Subcategory','Current line','Current since','From','Train/Loco','Staff','Checks OK','Remarks'],appData.current.map(c=>[c.coachNo,c.category,c.subCategory,c.line,c.currentSince,c.fromStation,c.trainLocoNo,c.staff,(c.checks||[]).join('; '),c.remarks]))}
 function exportHistoryCSV(){const rows=appData[activeHistory]||[];downloadCSV('KGP_'+activeHistory+'.csv',rows.length?Object.keys(rows[0]):['No records'],rows.map(r=>Object.values(r)))}
 
+
 function openEdit(coachNo){
   const c=(appData.current||[]).find(x=>x.coachNo===coachNo);
   if(!c){showToast("Coach not found");return;}
-  const password=prompt("Enter Edit password to correct this coach:");
-  if(password===null)return;
-  const category=prompt("Category (e.g. GS / Sleeper / AC):",c.category)||c.category;
-  const subCategory=prompt("Sub-category:",c.subCategory)||c.subCategory;
-  const line=prompt("Current Line (CTC Line / NWL Line / MDN Line / DLS):",c.line)||c.line;
-  const fromStation=prompt("From Station:",c.fromStation||"")||c.fromStation;
-  const trainLocoNo=prompt("Train / Loco No:",c.trainLocoNo||"")||c.trainLocoNo;
-  const staff=prompt("Staff name:",c.staff||"")||c.staff;
-  const remarks=prompt("Remarks:",c.remarks||"")||c.remarks;
-  const checks=[];
-  if(confirm("Battery Box Closed – OK?"))checks.push("Battery Box Closed");
-  if(confirm("ABC OK?"))checks.push("ABC OK");
-  if(confirm("DV OK?"))checks.push("DV OK");
-  if(confirm("Visible OK?"))checks.push("Visible OK");
-  gas("edit",{password,coachNo,category,subCategory,line,fromStation,trainLocoNo,staff,remarks,checks,dateTime:c.dateTime||c.currentSince})
-    .then(res=>{showToast(res.message);applyData(res.data);})
-    .catch(e=>showToast(e.message));
+  // Fill the edit form
+  document.getElementById("ed-coach").value = c.coachNo;
+  document.getElementById("ed-category").value = c.category || "";
+  document.getElementById("ed-sub").value = c.subCategory || "";
+  document.getElementById("ed-line").value = c.line || "";
+  document.getElementById("ed-from").value = c.fromStation || "";
+  document.getElementById("ed-train").value = c.trainLocoNo || "";
+  document.getElementById("ed-staff").value = c.staff || "";
+  document.getElementById("ed-remarks").value = c.remarks || "";
+  document.getElementById("ed-password").value = "";
+  // Checks
+  const checks = c.checks || [];
+  document.getElementById("ed-bb").checked = checks.includes("Battery Box Closed");
+  document.getElementById("ed-abc").checked = checks.includes("ABC OK");
+  document.getElementById("ed-dv").checked = checks.includes("DV OK");
+  document.getElementById("ed-vis").checked = checks.includes("Visible OK");
+  showPage("edit");
 }
+
+async function submitEdit(e){
+  e.preventDefault();
+  const password = document.getElementById("ed-password").value.trim();
+  if(!password){showToast("Password is required");return;}
+  const coachNo = document.getElementById("ed-coach").value;
+  const category = document.getElementById("ed-category").value.trim();
+  const subCategory = document.getElementById("ed-sub").value.trim();
+  const line = document.getElementById("ed-line").value;
+  const fromStation = document.getElementById("ed-from").value.trim();
+  const trainLocoNo = document.getElementById("ed-train").value.trim();
+  const staff = document.getElementById("ed-staff").value.trim();
+  const remarks = document.getElementById("ed-remarks").value.trim();
+  const checks = [];
+  if(document.getElementById("ed-bb").checked) checks.push("Battery Box Closed");
+  if(document.getElementById("ed-abc").checked) checks.push("ABC OK");
+  if(document.getElementById("ed-dv").checked) checks.push("DV OK");
+  if(document.getElementById("ed-vis").checked) checks.push("Visible OK");
+  setBusy("ed-save", true);
+  try{
+    const res = await gas("edit", {password, coachNo, category, subCategory, line, fromStation, trainLocoNo, staff, remarks, checks});
+    showToast(res.message || "Updated");
+    applyData(res.data);
+    showPage("dashboard");
+  }catch(err){
+    showToast(err.message || "Update failed");
+  }finally{
+    setBusy("ed-save", false);
+  }
+}
+
 
 document.addEventListener('DOMContentLoaded',()=>{setDefaultDates();refreshData()});
 </script>
